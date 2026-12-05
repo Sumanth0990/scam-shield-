@@ -4,3 +4,5 @@ certs/
 .vercel/
 backup-old-version/
 scamshield.zip
+Dockerfile
+.dockerignore

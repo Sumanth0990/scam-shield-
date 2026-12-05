@@ -1,7 +1,0 @@
-.env
-node_modules/
-.git
-certs/
-backup-old-version/
-scamshield.zip
-.vercel/
