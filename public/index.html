@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ScamShield: Is this a scam?</title>
+<meta name="description" content="Check a suspicious call, SMS or WhatsApp message in seconds. Live voice scam alarm. Built for people who are not tech-savvy." />
+<meta name="theme-color" content="#0f1b3d" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="ScamShield" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#14171f; --muted:#5b6170; --red:#c62828; --amber:#b26a00; --green:#2e7d32; --blue:#1a56db; --nav:72px; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { overscroll-behavior-y: contain; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif; background:var(--bg); color:var(--ink); font-size:19px; line-height:1.45;
+         padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom)); }
+  header { position:sticky; top:0; z-index:5; background:#0f1b3d; color:#fff; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; display:flex; align-items:center; gap:10px; }
+  header h1 { margin:0; font-size:22px; flex:1; display:flex; align-items:center; gap:8px; }
+  header h1 img { width:30px; height:30px; border-radius:8px; }
+  .hbtn { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:8px 12px; font-size:15px; font-weight:700; cursor:pointer; }
+  main { max-width:720px; margin:0 auto; padding:14px; }
+  .card { background:var(--card); border-radius:16px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); margin-bottom:14px; }
+  textarea { width:100%; min-height:140px; font-size:18px; padding:14px; border-radius:12px; border:2px solid #cfd5e3; font-family:inherit; resize:vertical; }
+  textarea:focus { outline:3px solid #9bb7ff; border-color:var(--blue); }
+  .btn { display:block; width:100%; padding:17px; font-size:20px; font-weight:800; border:none; border-radius:14px; cursor:pointer; margin-top:12px; text-align:center; text-decoration:none; font-family:inherit; }
+  .btn:disabled { opacity:.6; }
+  .btn-primary { background:var(--blue); color:#fff; }
+  .btn-red { background:var(--red); color:#fff; }
+  .btn-ghost { background:#eef1f7; color:var(--ink); font-size:16px; padding:13px 8px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .row .btn { flex:1; min-width:96px; margin-top:10px; }
+  .examples button { background:#fff; border:1px dashed #9aa3b8; border-radius:999px; padding:8px 14px; margin:4px 4px 0 0; font-size:15px; cursor:pointer; color:var(--ink); }
+  .verdict { border-radius:16px; padding:18px; color:#fff; margin-bottom:14px; }
+  .verdict h2 { margin:0 0 6px; font-size:30px; }
+  .v-SCAM { background:var(--red); } .v-SUSPICIOUS { background:var(--amber); } .v-LIKELY_SAFE { background:var(--green); } .v-WAIT { background:#5b6170; }
+  .meter { height:12px; background:rgba(255,255,255,.35); border-radius:99px; overflow:hidden; margin-top:10px; }
+  .meter > div { height:100%; background:#fff; transition: width .4s; }
+  h3 { margin:14px 0 6px; font-size:20px; }
+  ul { margin:0; padding-left:22px; } li { margin:4px 0; }
+  .do li::marker { content:"✅ "; } .dont li::marker { content:"⛔ "; } .flags li::marker { content:"🚩 "; }
+  .help { background:#fff4f4; border:2px solid #f3b4b4; }
+  .help a { color:var(--red); font-weight:800; }
+  .q { font-size:22px; font-weight:700; margin:0 0 12px; }
+  .yesno { display:flex; gap:10px; } .yesno .btn { margin:0; padding:24px; font-size:24px; }
+  .yes { background:#ffe3e3; color:var(--red); } .no { background:#e6f4ea; color:var(--green); }
+  .stop { background:var(--red); color:#fff; text-align:center; padding:24px 16px; border-radius:18px; }
+  .stop h2 { font-size:38px; margin:0; }
+  .muted { color:var(--muted); font-size:15px; }
+  .hidden { display:none !important; }
+  #result { scroll-margin-top: 80px; }
+  .src { font-size:13px; opacity:.9; margin-top:8px; }
+  .spinner { display:inline-block; width:18px; height:18px; border:3px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:spin 1s linear infinite; vertical-align:-3px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* bottom nav */
+  nav { position:fixed; left:0; right:0; bottom:0; z-index:6; background:#fff; border-top:1px solid #dde2ec; display:flex; padding-bottom: env(safe-area-inset-bottom); }
+  nav button { flex:1; height:var(--nav); border:none; background:none; font-size:13px; font-weight:700; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer; font-family:inherit; }
+  nav button span { font-size:25px; line-height:1; }
+  nav button[aria-selected="true"] { color:var(--blue); background:#eef3ff; }
+
+  /* live listen */
+  .micbig { width:170px; height:170px; border-radius:50%; border:none; margin:8px auto 4px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:56px; color:#fff; background:var(--blue); cursor:pointer; box-shadow:0 6px 20px rgba(26,86,219,.35); font-family:inherit; }
+  .micbig small { font-size:17px; font-weight:800; margin-top:4px; }
+  .micbig.on { background:var(--red); animation:pulse 1.4s infinite; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(198,40,40,.55); } 70% { box-shadow:0 0 0 26px rgba(198,40,40,0); } 100% { box-shadow:0 0 0 0 rgba(198,40,40,0); } }
+  .transcript { background:#f3f5fa; border-radius:12px; padding:12px; min-height:90px; max-height:200px; overflow:auto; font-size:17px; white-space:pre-wrap; }
+  .transcript i { color:var(--muted); }
+  .center { text-align:center; }
+
+  /* alarm overlay */
+  #alarm { position:fixed; inset:0; z-index:20; background:var(--red); color:#fff; padding: calc(24px + env(safe-area-inset-top)) 20px 24px; overflow:auto; animation:flash .6s 4 alternate; }
+  @keyframes flash { from { background:#c62828; } to { background:#7f0000; } }
+  #alarm h2 { font-size:44px; margin:10px 0; text-align:center; }
+  #alarm ul { font-size:20px; } #alarm .btn-ghost { background:rgba(255,255,255,.18); color:#fff; }
+  #alarm .btn-white { background:#fff; color:var(--red); }
+
+  .hist { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px solid #eef0f5; cursor:pointer; }
+  .hist:last-child { border-bottom:none; }
+  .dot { width:12px; height:12px; border-radius:50%; margin-top:8px; flex:none; }
+  .hist .t { font-size:16px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  footer { text-align:center; color:var(--muted); font-size:14px; padding:6px 16px 16px; }
+  #toast { position:fixed; left:50%; bottom:calc(var(--nav) + 16px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#14171f; color:#fff; padding:10px 16px; border-radius:999px; font-size:15px; z-index:30; max-width:90vw; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="/icon-192.png" alt="" /> ScamShield</h1>
+  <button class="hbtn hidden" id="installBtn" type="button">📲 Install</button>
+  <button class="hbtn" id="langBtn" type="button" aria-label="Change language">हिंदी</button>
+</header>
+
+<main>
+  <!-- ================= CHECK ================= -->
+  <section id="tab-check">
+    <div class="card">
+      <label for="text"><b>Paste the SMS / WhatsApp message, or type what the caller said:</b></label>
+      <textarea id="text" placeholder="Example: Dear customer your SBI account will be blocked today. Update KYC at http://sbi-kyc-update.in"></textarea>
+      <div class="row">
+        <button class="btn btn-ghost" id="micBtn" type="button">🎤 Speak</button>
+        <button class="btn btn-ghost" id="pasteBtn" type="button">📋 Paste</button>
+        <button class="btn btn-ghost" id="photoBtn" type="button">📷 Screenshot</button>
+        <button class="btn btn-ghost" id="clearBtn" type="button">✖ Clear</button>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" class="hidden" />
+      <button class="btn btn-primary" id="checkBtn" type="button">Check now</button>
+      <div class="examples muted" style="margin-top:10px">Try an example:
+        <button data-ex="This is Inspector Sharma from Mumbai Cyber Crime. A parcel in your name has drugs. You are under digital arrest. Stay on video call and do not tell family. Transfer Rs 2,50,000 to RBI verification account to clear your name.">Digital arrest</button>
+        <button data-ex="Dear Customer, your electricity will be disconnected tonight at 9:30 PM as previous month bill not updated. Call officer immediately 98XXXXXX21">Electricity bill</button>
+        <button data-ex="Hi! We are hiring part-time. Earn Rs 5000/day by liking YouTube videos. Join Telegram group t.me/earnfast. Small registration fee Rs 499.">Job offer</button>
+        <button data-ex="Mom it's me, I lost my phone and I'm in trouble. Please send 20000 on this number urgently, don't call papa, I'll explain later">Relative in trouble</button>
+        <button data-ex="मैं पुलिस से बोल रहा हूँ, आपके नाम पर गिरफ्तारी वारंट है। किसी को मत बताना, तुरंत पैसे ट्रांसफर करो।">हिंदी कॉल</button>
+        <button data-ex="Your Amazon order #402-118 has been delivered. Rate your experience in the app.">Normal message</button>
+      </div>
+    </div>
+    <div id="result"></div>
+  </section>
+
+  <!-- ================= LIVE LISTEN ================= -->
+  <section id="tab-listen" class="hidden">
+    <div class="card center">
+      <b style="font-size:21px">🎙️ Live call guard</b>
+      <p class="muted" style="margin:6px 0 4px">Put the call on <b>speaker</b> and tap Start. ScamShield listens and <b>sounds an alarm</b> the moment it hears scam words.</p>
+      <button class="micbig" id="listenBtn" type="button"><div id="listenIcon">🎙️</div><small id="listenLabel">START</small></button>
+      <div class="muted" id="listenStatus">Not listening</div>
+    </div>
+    <div class="verdict v-LIKELY_SAFE" id="liveVerdict">
+      <h2 id="liveTitle" style="font-size:24px">Waiting for speech…</h2>
+      <div class="meter"><div id="liveMeter" style="width:0%"></div></div>
+      <div class="src" id="liveSrc">Risk: 0/100</div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">What we heard</h3>
+      <div class="transcript" id="transcript"><i>Speech will appear here…</i></div>
+      <div id="liveFlagsWrap" class="hidden"><h3>Warning signs</h3><ul class="flags" id="liveFlags"></ul></div>
+      <button class="btn btn-ghost" id="liveCheckBtn" type="button">🔎 Check the whole conversation</button>
+    </div>
+    <p class="muted" style="padding:0 6px">Tip: some phones block the microphone during a normal phone call. Then use a second phone near the speaker, or tap 🎤 on the Check tab afterwards and say what the caller told you. WhatsApp calls on speaker usually work.</p>
+  </section>
+
+  <!-- ================= CALL HELP ================= -->
+  <section id="tab-call" class="hidden">
+    <div class="card" id="callBox"></div>
+  </section>
+
+  <!-- ================= HELP / HISTORY ================= -->
+  <section id="tab-help" class="hidden">
+    <div class="card help">
+      <b style="font-size:21px">Lost money or shared details?</b>
+      <a class="btn btn-red" href="tel:1930">📞 Call 1930 now</a>
+      <p style="margin:12px 0 0">National Cyber Crime Helpline. Call within the first hour for the best chance to freeze the money.<br />
+      🌐 Report at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a><br />
+      📵 Report a fraud number at <a href="https://sancharsaathi.gov.in" target="_blank" rel="noopener">Sanchar Saathi (Chakshu)</a></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">5 golden rules</h3>
+      <ul class="dont">
+        <li>Never share OTP, UPI PIN, CVV or passwords. Not even with "bank" or "police".</li>
+        <li>Police never arrest anyone on a video call. "Digital arrest" is always a scam.</li>
+        <li>You never need a PIN or QR scan to <b>receive</b> money.</li>
+        <li>Never install AnyDesk, TeamViewer or an .apk a stranger sends.</li>
+        <li>"Family" on a new number asking for money? Hang up and call their old number.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="row" style="align-items:center"><h3 style="margin:0;flex:1">Recent checks</h3><button class="hbtn" style="background:#eef1f7;color:var(--ink);border-color:#dde2ec" id="clearHist" type="button">Clear</button></div>
+      <div id="history"></div>
+    </div>
+    <div class="card" id="installCard">
+      <h3 style="margin-top:0">📲 Put ScamShield on your home screen</h3>
+      <p class="muted" id="installHelp">Android (Chrome): tap ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b>.<br />iPhone (Safari): tap Share ⬆ → <b>Add to Home Screen</b>.<br />After installing, you can <b>Share</b> any SMS or WhatsApp message straight to ScamShield.</p>
+    </div>
+  </section>
+  <footer>ScamShield gives guidance, not a guarantee. When in doubt: hang up, and call the bank or person yourself on a number you already know.</footer>
+</main>
+
+<nav role="tablist">
+  <button role="tab" aria-selected="true" data-tab="check"><span>📩</span>Check</button>
+  <button role="tab" aria-selected="false" data-tab="listen"><span>🎙️</span>Live guard</button>
+  <button role="tab" aria-selected="false" data-tab="call"><span>📞</span>On a call</button>
+  <button role="tab" aria-selected="false" data-tab="help"><span>🆘</span>Help</button>
+</nav>
+
+<div id="alarm" class="hidden" role="alertdialog" aria-labelledby="alarmTitle">
+  <div class="center" style="font-size:70px">✋</div>
+  <h2 id="alarmTitle">HANG UP NOW</h2>
+  <p class="center" style="font-size:21px;margin-top:0" id="alarmSub">This sounds like a scam.</p>
+  <ul id="alarmFlags"></ul>
+  <a class="btn btn-white" href="tel:1930">📞 Call 1930 Cyber Helpline</a>
+  <button class="btn btn-ghost" id="alarmShare" type="button">📤 Tell family on WhatsApp</button>
+  <button class="btn btn-ghost" id="alarmResume" type="button">Keep listening</button>
+  <button class="btn btn-ghost" id="alarmClose" type="button">Close</button>
+</div>
+<div id="toast" class="hidden"></div>
+
+<script>
+/* ---------- Rule engine: instant, works offline, backup if AI is down. English + Hindi + Hinglish ---------- */
+const RULES = [
+  { re: /digital arrest|under arrest|arrest warrant|money laundering|narcotics|\bcbi\b|\bed\b officer|enforcement directorate|customs|cyber ?crime (branch|police|cell)|inspector|police station|court order|fir (registered|against)|गिरफ्तार|गिरफ़्तार|पुलिस|सीबीआई|डिजिटल अरेस्ट|वारंट|giraftar|giraftaar/i, w: 35, type: "Digital arrest / fake police scam", flag: "Says police, CBI or court are after you" },
+  { re: /video call|stay on (the )?(call|line)|don'?t (disconnect|cut)|do not (disconnect|cut)|वीडियो कॉल|कॉल मत काट|call mat ka?a?t|phone mat ka?a?t/i, w: 20, flag: "Wants you to stay on the call" },
+  { re: /don'?t tell|do not tell|keep (it )?(secret|confidential)|don'?t call (papa|mummy|anyone|family)|do not inform|किसी को (मत|ना|न) बता|kisi ko (mat|na) bata|ghar ?walon ko mat/i, w: 25, flag: "Asks you to keep it secret" },
+  { re: /parcel|courier|fedex|dhl|consignment|package (seized|held)|पार्सल|कूरियर/i, w: 15, type: "Courier / parcel scam", flag: "A parcel 'in your name' is in trouble" },
+  { re: /\bkyc\b|account (will be )?(blocked|suspended|freezed|frozen|deactivated)|pan (card )?(link|update)|aadhaar (update|link|suspend)|केवाईसी|खाता (बंद|ब्लॉक)|account band/i, w: 30, type: "KYC / bank account scam", flag: "Threatens your bank account will be blocked" },
+  { re: /\botp\b|\bpin\b|cvv|password|one time password|ओटीपी|पिन नंबर|पासवर्ड/i, w: 30, flag: "Asks for OTP, PIN or password" },
+  { re: /anydesk|teamviewer|quick ?support|rustdesk|screen ?shar|\.apk|download (this|the) app|install (this|the) app|ऐप (डाउनलोड|इंस्टॉल)|app (download|install) kar/i, w: 35, flag: "Asks you to install an app or share screen" },
+  { re: /electricity|power (will be )?(cut|disconnect)|bijli|bill not (updated|paid)|बिजली/i, w: 25, type: "Electricity bill scam", flag: "Threatens to cut your electricity" },
+  { re: /part[- ]?time|work from home|earn (rs\.?|₹|inr)?\s?\d|per day|daily income|like (youtube )?videos|task(s)? (based|job)|registration fee|telegram|घर बैठे|ghar baithe|पार्ट टाइम/i, w: 30, type: "Fake job / task scam", flag: "Easy money job that wants a fee" },
+  { re: /guaranteed (return|profit)|double (your )?money|trading (group|tips)|ipo allotment|stock tips|crypto|investment plan|\d+% (daily|weekly|monthly) return|पैसा डबल|paisa double/i, w: 30, type: "Investment scam", flag: "Promises guaranteed or very high profit" },
+  { re: /lottery|you (have )?won|prize|lucky draw|kbc|gift (card|voucher)|cashback of|लॉटरी|इनाम|inaam|jeet (gaye|liya)|जीत (गए|लिया)/i, w: 25, type: "Lottery / prize scam", flag: "Says you won a prize you never entered" },
+  { re: /(mom|mum|maa|mummy|papa|dad|beta|bhai|uncle|aunty|मम्मी|पापा|बेटा|भाई).{0,40}(lost (my )?phone|new number|in trouble|accident|hospital|urgent|मुसीबत|musibat|अस्पताल)|lost my phone|this is my new number/i, w: 35, type: "Relative-in-trouble / voice clone scam", flag: "Someone 'family' on an unknown number needs money" },
+  { re: /urgent|immediately|within \d+ (minutes|hours)|today itself|tonight|last (chance|warning)|act now|right now|asap|तुरंत|जल्दी|turant|jaldi|abhi ke abhi/i, w: 15, flag: "Rushes you to act right now" },
+  { re: /transfer|send (rs|₹|money|\d)|pay (rs|₹|\d)|deposit|refundable|verification (account|amount)|security deposit|processing fee|upi|gpay|phonepe|paytm|पैसे (भेज|ट्रांसफर)|ट्रांसफर|paise? bhej|paisa bhej/i, w: 20, flag: "Asks you to send or pay money" },
+  { re: /collect request|request to receive|scan (this|the) qr|qr code to (receive|get)/i, w: 30, flag: "Asks you to scan a QR or approve a UPI request to 'receive' money (you will lose it)" },
+  { re: /https?:\/\/(?!([a-z0-9-]+\.)?(sbi\.co\.in|onlinesbi\.sbi|hdfcbank\.com|icicibank\.com|axisbank\.com|amazon\.in|gov\.in|nic\.in)\b)[^\s]+|bit\.ly|tinyurl|t\.me\/|wa\.me\//i, w: 20, flag: "Contains a link: do not open it" },
+  { re: /customer care|helpline number|refund (process|initiated)/i, w: 10, flag: "Unknown 'customer care' contact" },
+  { re: /call (the )?(officer|this number|us|immediately|now)|contact (officer|immediately)|whatsapp (us|on)/i, w: 15, flag: "Pushes you to call an unknown number" },
+];
+
+function ruleCheck(text) {
+  let score = 0, flags = [], types = [];
+  for (const r of RULES) if (r.re.test(text)) { score += r.w; flags.push(r.flag); if (r.type) types.push(r.type); }
+  score = Math.min(100, score);
+  const verdict = score >= 50 ? "SCAM" : score >= 20 ? "SUSPICIOUS" : "LIKELY_SAFE";
+  const type = types[0] || (verdict === "LIKELY_SAFE" ? "No common scam signs found" : "Possible fraud");
+  const do_now = verdict === "LIKELY_SAFE"
+    ? ["Still verify with a number you already know", "Ask a family member if unsure"]
+    : ["Stop replying. Hang up the call.", "Call the bank or person on a number you already know", "Block and report the number on Sanchar Saathi", "Tell a family member what happened", ...(verdict === "SCAM" ? ["Call 1930 if you already paid or shared details"] : [])];
+  const never_do = verdict === "LIKELY_SAFE" ? ["Never share OTP or UPI PIN with anyone"]
+    : ["Never share OTP, PIN or passwords", "Never install apps a stranger asks for", "Never pay to 'clear your name' or claim a prize"];
+  const summary = verdict === "SCAM" ? "This looks like a scam. Do not pay or share anything."
+    : verdict === "SUSPICIOUS" ? "This has warning signs. Check before you do anything."
+    : "We found no common scam signs, but stay careful.";
+  return { source: "rules", lang: "en", verdict, risk_score: score, scam_type: type, summary, red_flags: flags.slice(0, 5), do_now, never_do };
+}
+
+/* ---------- helpers ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const LABEL = { en: { SCAM: "🚨 SCAM", SUSPICIOUS: "⚠️ BE CAREFUL", LIKELY_SAFE: "✅ Looks OK" },
+                hi: { SCAM: "🚨 धोखा है (SCAM)", SUSPICIOUS: "⚠️ सावधान रहें", LIKELY_SAFE: "✅ ठीक लगता है" } };
+let LANG = localStorage.getItem("ss_lang") || "en";
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const srLang = () => (LANG === "hi" ? "hi-IN" : "en-IN");
+
+function toast(msg, ms = 2600) { const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add("hidden"), ms); }
+function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+function speak(t, lang = LANG) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t); u.lang = lang === "hi" ? "hi-IN" : "en-IN"; u.rate = 0.9;
+    const v = speechSynthesis.getVoices().find((v) => v.lang.replace("_", "-").toLowerCase().startsWith(u.lang.toLowerCase()));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+let audioCtx;
+function siren(seconds = 2.4) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime;
+    o.type = "square"; g.gain.value = 0.25; o.connect(g); g.connect(audioCtx.destination);
+    for (let i = 0; i < seconds * 2; i++) { o.frequency.setValueAtTime(880, t0 + i * 0.5); o.frequency.setValueAtTime(620, t0 + i * 0.5 + 0.25); }
+    o.start(t0); o.stop(t0 + seconds);
+  } catch (e) {}
+}
+
+/* ---------- AI call ---------- */
+async function askAI(payload) {
+  const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload, lang: LANG }) });
+  if (!res.ok) throw new Error("AI " + res.status);
+  return { ...(await res.json()), lang: LANG };
+}
+function merge(quick, ai) {
+  // never let the AI wave away a strong rule-based SCAM signal
+  if (quick && quick.verdict === "SCAM" && ai.verdict !== "SCAM") {
+    ai.verdict = "SUSPICIOUS";
+    ai.red_flags = [...new Set([...(quick.red_flags || []), ...(ai.red_flags || [])])].slice(0, 5);
+  }
+  return ai;
+}
+
+/* ---------- CHECK tab ---------- */
+let lastText = "";
+function render(r, loading) {
+  const list = (arr, cls) => (Array.isArray(arr) && arr.length ? `<ul class="${cls}">${arr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
+  const L = LABEL[r.lang === "hi" ? "hi" : "en"];
+  const v = L[r.verdict] ? r.verdict : "SUSPICIOUS";
+  const score = Math.max(0, Math.min(100, Number(r.risk_score) || 0));
+  $("#result").innerHTML = `
+    <div class="verdict v-${v}" role="alert">
+      <h2>${L[v]}</h2>
+      <div style="font-size:21px;font-weight:700">${esc(r.scam_type)}</div>
+      <div>${esc(r.summary)}</div>
+      <div class="meter" aria-label="Risk ${score}%"><div style="width:${score}%"></div></div>
+      <div class="src">Risk: ${score}/100 · ${r.source === "gemini" ? "Checked by Google Gemini AI" : "Quick check (works offline)"}${loading ? ` · <span class="spinner"></span> AI checking deeper…` : ""}</div>
+    </div>
+    <div class="card">
+      ${r.red_flags?.length ? `<h3 style="margin-top:0">Why we think so</h3>${list(r.red_flags, "flags")}` : ""}
+      <h3>Do this now</h3>${list(r.do_now, "do")}
+      <h3>Never do this</h3>${list(r.never_do, "dont")}
+      <div class="row">
+        <button class="btn btn-ghost" id="speakBtn" type="button">🔊 Read aloud</button>
+        <button class="btn btn-ghost" id="shareBtn" type="button">📤 Ask family</button>
+      </div>
+      ${v === "SCAM" ? `<a class="btn btn-red" href="tel:1930">📞 Already paid? Call 1930</a>` : ""}
+    </div>`;
+  $("#speakBtn").onclick = () => speak(`${L[v].replace(/[^\p{L}\p{N} ]/gu, "")}. ${r.summary}. ${(r.do_now || []).join(". ")}`, r.lang);
+  $("#shareBtn").onclick = () => shareFamily(`I got this message. ScamShield says: ${LABEL.en[v]} (${r.scam_type}). Can you check?\n\n"${lastText.slice(0, 500) || "(screenshot)"}"`);
+}
+function shareFamily(msg) {
+  if (navigator.share) navigator.share({ text: msg }).catch(() => {});
+  else window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+}
+
+async function analyse({ text = "", image = null }) {
+  lastText = text;
+  const quick = text ? ruleCheck(text) : null;
+  const btn = $("#checkBtn"); btn.disabled = true;
+  if (quick) render(quick, true);
+  else $("#result").innerHTML = `<div class="verdict v-WAIT"><h2 style="font-size:24px"><span class="spinner"></span> Reading the screenshot…</h2><div>Google Gemini AI is checking it.</div></div>`;
+  $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
+  let final = quick;
+  try {
+    final = merge(quick, await askAI({ text, image }));
+    render(final);
+  } catch (e) {
+    if (quick) render(quick);
+    else $("#result").innerHTML = `<div class="card help"><b>Couldn't read the screenshot.</b><br>Screenshot checks need internet. You can also type or paste the message text.</div>`;
+  }
+  btn.disabled = false;
+  if (final) {
+    if (final.verdict === "SCAM") vibrate([300, 150, 300]);
+    saveHistory(text || "📷 Screenshot", final);
+  }
+}
+
+$("#checkBtn").onclick = () => { const t = $("#text").value.trim(); if (!t) { $("#text").focus(); toast("Paste or type a message first"); return; } analyse({ text: t }); };
+$("#clearBtn").onclick = () => { $("#text").value = ""; $("#result").innerHTML = ""; };
+$("#pasteBtn").onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); if (t) { $("#text").value = t; analyse({ text: t.trim() }); } else toast("Clipboard is empty"); }
+  catch (e) { $("#text").focus(); toast("Long-press the box and choose Paste"); }
+};
+document.querySelectorAll("[data-ex]").forEach((b) => (b.onclick = () => { $("#text").value = b.dataset.ex; analyse({ text: b.dataset.ex }); }));
+
+// screenshot → shrink → Gemini
+$("#photoBtn").onclick = () => $("#photoInput").click();
+$("#photoInput").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  if (!navigator.onLine) { toast("Screenshot check needs internet"); return; }
+  try { analyse({ text: $("#text").value.trim(), image: { mime: "image/jpeg", data: await shrink(f) } }); }
+  catch (err) { toast("Could not open that image"); }
+};
+function shrink(file) {
+  return new Promise((ok, fail) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      ok(c.toDataURL("image/jpeg", 0.82).split(",")[1]);
+    };
+    img.onerror = fail; img.src = url;
+  });
+}
+
+// one-shot voice input
+if (SR) {
+  $("#micBtn").onclick = () => {
+    const rec = new SR(); rec.lang = srLang(); rec.interimResults = false;
+    $("#micBtn").textContent = "🎙️ Listening…";
+    rec.onresult = (e) => { $("#text").value += ($("#text").value ? " " : "") + e.results[0][0].transcript; };
+    rec.onerror = (e) => { if (e.error === "not-allowed") toast("Please allow the microphone"); };
+    rec.onend = () => ($("#micBtn").textContent = "🎤 Speak");
+    rec.start();
+  };
+} else { $("#micBtn").onclick = () => toast("Voice needs Chrome (Android) or Safari (iPhone)"); }
+
+/* ---------- LIVE GUARD tab: continuous listening + alarm ---------- */
+let rec = null, listening = false, heard = "", alarmed = false, aiBusy = false, aiAt = 0, wakeLock = null, lastLive = null;
+function setListenUI(on) {
+  $("#listenBtn").classList.toggle("on", on);
+  $("#listenIcon").textContent = on ? "⏹" : "🎙️";
+  $("#listenLabel").textContent = on ? "STOP" : "START";
+  $("#listenStatus").textContent = on ? "Listening… keep the call on speaker" : "Not listening";
+}
+async function startListen() {
+  if (!SR) { toast("Live guard needs Chrome (Android) or Safari (iPhone)", 4000); return; }
+  siren(0.01); // unlock audio on this tap so the alarm can play later
+  listening = true; alarmed = false; setListenUI(true);
+  try { wakeLock = await navigator.wakeLock?.request("screen"); } catch (e) {}
+  rec = new SR(); rec.lang = srLang(); rec.continuous = true; rec.interimResults = true;
+  rec.onresult = (e) => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) heard += t.trim() + ". "; else interim += t;
+    }
+    updateLive(heard, interim);
+  };
+  rec.onerror = (e) => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") {
+      stopListen(); toast(e.error === "audio-capture" ? "Microphone is busy (phone call?). Try a second phone." : "Please allow the microphone", 4500);
+    }
+  };
+  rec.onend = () => { if (listening) setTimeout(() => { try { rec.start(); } catch (e) {} }, 200); }; // phones stop after silence: restart
+  try { rec.start(); } catch (e) {}
+}
+function stopListen() {
+  listening = false; setListenUI(false);
+  try { rec && rec.stop(); } catch (e) {}
+  try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null;
+}
+$("#listenBtn").onclick = () => (listening ? stopListen() : (heard = "", startListen()));
+
+function updateLive(finalText, interim = "") {
+  const all = (finalText + " " + interim).trim();
+  $("#transcript").innerHTML = all ? esc(finalText) + (interim ? `<i>${esc(interim)}</i>` : "") : "<i>Speech will appear here…</i>";
+  $("#transcript").scrollTop = 1e6;
+  const r = ruleCheck(all);
+  showLive(r);
+  if (r.verdict === "SCAM") raiseAlarm(r);
+  // ask Gemini every ~200 new characters of finished speech
+  if (!aiBusy && finalText.length - aiAt > 200 && navigator.onLine) {
+    aiBusy = true; aiAt = finalText.length;
+    askAI({ text: "Live phone call transcript (speech-to-text, may have errors):\n" + finalText.slice(-3500) })
+      .then((ai) => { if ((Number(ai.risk_score) || 0) >= (lastLive?.risk_score || 0) || ai.verdict === "SCAM") showLive(ai); if (ai.verdict === "SCAM") raiseAlarm(ai); })
+      .catch(() => {}).finally(() => (aiBusy = false));
+  }
+}
+function showLive(r) {
+  lastLive = r;
+  const L = LABEL[r.lang === "hi" ? "hi" : "en"], v = L[r.verdict] ? r.verdict : "SUSPICIOUS", score = Math.max(0, Math.min(100, Number(r.risk_score) || 0));
+  $("#liveVerdict").className = "verdict v-" + v;
+  $("#liveTitle").textContent = score === 0 && r.source === "rules" ? (listening ? "Listening… no warning signs yet" : "Waiting for speech…") : L[v] + (r.scam_type ? " · " + r.scam_type : "");
+  $("#liveMeter").style.width = score + "%";
+  $("#liveSrc").textContent = `Risk: ${score}/100 · ${r.source === "gemini" ? "Google Gemini AI" : "instant check"}`;
+  $("#liveFlagsWrap").classList.toggle("hidden", !(r.red_flags || []).length);
+  $("#liveFlags").innerHTML = (r.red_flags || []).map((f) => `<li>${esc(f)}</li>`).join("");
+}
+function raiseAlarm(r) {
+  if (alarmed) return;
+  alarmed = true; stopListen();
+  $("#alarmSub").textContent = (r.scam_type || "This sounds like a scam") + ". Do not pay. Do not share OTP.";
+  $("#alarmFlags").innerHTML = (r.red_flags || []).slice(0, 4).map((f) => `<li>${esc(f)}</li>`).join("");
+  $("#alarm").classList.remove("hidden");
+  vibrate([600, 200, 600, 200, 1000]); siren();
+  setTimeout(() => speak(LANG === "hi" ? "रुकिए! यह धोखा है। फ़ोन काट दीजिए। कोई पैसा या ओटीपी मत दीजिए।" : "Warning! This is a scam. Hang up now. Do not pay or share any OTP."), 2500);
+  saveHistory("🎙️ Call: " + heard.slice(0, 280), r);
+}
+$("#alarmClose").onclick = () => { $("#alarm").classList.add("hidden"); speechSynthesis.cancel(); };
+$("#alarmResume").onclick = () => { $("#alarm").classList.add("hidden"); speechSynthesis.cancel(); startListen(); };
+$("#alarmShare").onclick = () => shareFamily(`⚠️ ScamShield warned me a call is a scam (${lastLive?.scam_type || "scam"}). Please call me.\n\nThey said: "${heard.slice(-400)}"`);
+$("#liveCheckBtn").onclick = () => {
+  if (!heard.trim()) { toast("Nothing heard yet"); return; }
+  stopListen(); $("#text").value = heard.trim(); showTab("check"); analyse({ text: heard.trim() });
+};
+
+/* ---------- ON A CALL tab: 5 yes/no questions, any YES = stop ---------- */
+const QUESTIONS = [
+  { en: "Do they say they are police, CBI, customs, a court or a bank officer?", hi: "क्या वे खुद को पुलिस, सीबीआई, कस्टम, कोर्ट या बैंक अधिकारी बता रहे हैं?",
+    why: "Real police never arrest or question people over a phone or video call.", whyh: "असली पुलिस फ़ोन या वीडियो कॉल पर कभी गिरफ्तार नहीं करती।" },
+  { en: "Are they asking you to pay money, or share an OTP, PIN or card number?", hi: "क्या वे पैसे, ओटीपी, पिन या कार्ड नंबर माँग रहे हैं?",
+    why: "No bank, police or company will ever ask for your OTP or PIN.", whyh: "कोई बैंक, पुलिस या कंपनी कभी ओटीपी या पिन नहीं माँगती।" },
+  { en: "Are they telling you to stay on the call, or not to tell your family?", hi: "क्या वे कह रहे हैं कि कॉल मत काटो या परिवार को मत बताओ?",
+    why: "Scammers keep you isolated so no one can warn you.", whyh: "ठग आपको अकेला रखते हैं ताकि कोई आपको सावधान न कर सके।" },
+  { en: "Are they asking you to install an app, open a link or share your screen?", hi: "क्या वे कोई ऐप डाउनलोड करने, लिंक खोलने या स्क्रीन शेयर करने को कह रहे हैं?",
+    why: "These apps let them control your phone and empty your account.", whyh: "ऐसे ऐप से वे आपका फ़ोन चला कर खाता खाली कर देते हैं।" },
+  { en: "Is it 'a family member' calling from a new number asking for money urgently?", hi: "क्या 'परिवार का कोई' नए नंबर से जल्दी पैसे माँग रहा है?",
+    why: "Voices can now be copied by AI. Call them back on their old number.", whyh: "AI से आवाज़ नकल हो सकती है। उनके पुराने नंबर पर वापस फ़ोन करें।" },
+];
+const T = (en, hi) => (LANG === "hi" ? hi : en);
+let qi = 0;
+function startCall() { qi = 0; showQ(); }
+function showQ() {
+  if (qi >= QUESTIONS.length) {
+    $("#callBox").innerHTML = `<p class="q">✅ ${T("No major warning signs.", "कोई बड़ा खतरा नहीं दिखा।")}</p><p>${T("Still: if anything feels wrong, hang up and call back on a number you already know. It is always OK to hang up.", "फिर भी कुछ गलत लगे तो फ़ोन काटें और अपने जाने-पहचाने नंबर पर वापस फ़ोन करें।")}</p><button class="btn btn-ghost" type="button" id="againBtn">${T("Start again", "फिर से शुरू करें")}</button>`;
+    $("#againBtn").onclick = startCall;
+    return;
+  }
+  const Q = QUESTIONS[qi];
+  $("#callBox").innerHTML = `<p class="muted">${T("Question", "सवाल")} ${qi + 1} / ${QUESTIONS.length}</p><p class="q">${T(Q.en, Q.hi)}</p>
+    <div class="yesno"><button class="btn yes" id="yesBtn" type="button">${T("YES", "हाँ")}</button><button class="btn no" id="noBtn" type="button">${T("NO", "नहीं")}</button></div>
+    <button class="btn btn-ghost" id="repeatBtn" type="button">🔊 ${T("Read again", "फिर से सुनें")}</button>`;
+  $("#yesBtn").onclick = () => stopScreen(T(Q.why, Q.whyh));
+  $("#noBtn").onclick = () => { qi++; showQ(); };
+  $("#repeatBtn").onclick = () => speak(T(Q.en, Q.hi));
+  speak(T(Q.en, Q.hi));
+}
+function stopScreen(why) {
+  vibrate([500, 200, 500]);
+  $("#callBox").innerHTML = `<div class="stop" role="alert"><h2>✋ ${T("HANG UP NOW", "फ़ोन काटें")}</h2><p style="font-size:22px">${T("This is how scams work.", "ठगी ऐसे ही होती है।")}</p><p>${esc(why)}</p></div>
+    <h3>${T("Then do this", "फिर यह करें")}</h3><ul class="do"><li>${T("Do not call them back", "उन्हें वापस फ़ोन न करें")}</li><li>${T("Call your bank or family on a number you already know", "बैंक या परिवार को जाने-पहचाने नंबर पर फ़ोन करें")}</li><li>${T("If you paid or shared anything: call 1930 now", "पैसे या जानकारी दे दी हो तो तुरंत 1930 पर फ़ोन करें")}</li><li>${T("Report the number on Sanchar Saathi (Chakshu)", "संचार साथी (चक्षु) पर नंबर की शिकायत करें")}</li></ul>
+    <a class="btn btn-red" href="tel:1930">📞 ${T("Call 1930 Cyber Helpline", "1930 साइबर हेल्पलाइन पर फ़ोन करें")}</a>
+    <button class="btn btn-ghost" type="button" id="againBtn">${T("Start again", "फिर से शुरू करें")}</button>`;
+  $("#againBtn").onclick = startCall;
+  speak(T("Hang up now. ", "फ़ोन काट दीजिए। ") + why);
+}
+
+/* ---------- HISTORY ---------- */
+const COLORS = { SCAM: "var(--red)", SUSPICIOUS: "var(--amber)", LIKELY_SAFE: "var(--green)" };
+const getHist = () => { try { return JSON.parse(localStorage.getItem("ss_hist") || "[]"); } catch (e) { return []; } };
+function saveHistory(text, r) {
+  const h = getHist(); h.unshift({ ts: Date.now(), text: String(text).slice(0, 300), verdict: r.verdict, type: r.scam_type || "" });
+  localStorage.setItem("ss_hist", JSON.stringify(h.slice(0, 20))); drawHistory();
+}
+function drawHistory() {
+  const h = getHist();
+  $("#history").innerHTML = h.length ? h.map((x, i) => `<div class="hist" data-i="${i}"><div class="dot" style="background:${COLORS[x.verdict] || "#999"}"></div>
+    <div><div class="t">${esc(x.text)}</div><div class="muted">${esc(LABEL.en[x.verdict] || "")} · ${esc(x.type)} · ${new Date(x.ts).toLocaleString()}</div></div></div>`).join("")
+    : `<p class="muted">Nothing checked yet.</p>`;
+  document.querySelectorAll(".hist").forEach((el) => (el.onclick = () => {
+    const x = h[+el.dataset.i]; if (!x || /^(📷|🎙️)/.test(x.text)) return;
+    $("#text").value = x.text; showTab("check"); analyse({ text: x.text });
+  }));
+}
+$("#clearHist").onclick = () => { localStorage.removeItem("ss_hist"); drawHistory(); };
+
+/* ---------- tabs, language, install, share target ---------- */
+function showTab(name) {
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name));
+  ["check", "listen", "call", "help"].forEach((t) => $("#tab-" + t).classList.toggle("hidden", t !== name));
+  if (name === "call") startCall(); else speechSynthesis.cancel();
+  if (name !== "listen" && listening) stopListen();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+
+function applyLang() {
+  $("#langBtn").textContent = LANG === "hi" ? "English" : "हिंदी";
+  document.documentElement.lang = LANG;
+}
+$("#langBtn").onclick = () => {
+  LANG = LANG === "hi" ? "en" : "hi"; localStorage.setItem("ss_lang", LANG); applyLang();
+  toast(LANG === "hi" ? "हिंदी चालू: आवाज़ और AI जवाब हिंदी में" : "English on");
+  if (!$("#tab-call").classList.contains("hidden")) startCall();
+  if (listening) { stopListen(); startListen(); }
+};
+applyLang();
+
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; $("#installBtn").classList.remove("hidden"); });
+$("#installBtn").onclick = async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $("#installBtn").classList.add("hidden"); };
+window.addEventListener("appinstalled", () => { $("#installBtn").classList.add("hidden"); toast("Installed! Find ScamShield on your home screen"); });
+if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("#installCard").classList.add("hidden");
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+window.addEventListener("offline", () => toast("Offline: quick checks still work"));
+
+// Opened via Share → ScamShield, or a home-screen shortcut
+(() => {
+  const p = new URLSearchParams(location.search);
+  const shared = [p.get("title"), p.get("text"), p.get("url")].filter(Boolean).join("\n").trim();
+  const tab = p.get("tab");
+  if (shared || tab) history.replaceState(null, "", "/");
+  drawHistory();
+  if (shared) { $("#text").value = shared; analyse({ text: shared }); }
+  else if (["listen", "call", "help"].includes(tab)) showTab(tab);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "scamshield",
+  "version": "1.1.0",
+  "description": "AI-powered scam checker for calls, SMS and WhatsApp messages, built for non-tech-savvy users in India.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "cert": "node scripts/make-cert.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

@@ -1,0 +1,5 @@
+.env
+certs/
+backup-old-version/
+scamshield.zip
+node_modules/
